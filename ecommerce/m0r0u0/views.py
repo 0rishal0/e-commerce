@@ -5,7 +5,8 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from .serializer import RegisterSerializer, LoginSerializer
+from .serializer import RegisterSerializer, LoginSerializer,ProductSerializer
+from .models import Product
 from rest_framework_simplejwt.tokens import RefreshToken
 
 import stripe
@@ -105,11 +106,18 @@ class CreateCheckoutSessionAPIView(APIView):
     
 class SuccessView(View):
     def get(self, request):
-        return render(request, "payments/success.html")
+        return render(request, "success.html")
 
 class CancelView(View):
     def get(self, request):
-        return render(request, "payments/cancel.html")
+        return render(request, "cancel.html")
+    
+
+class ProductListAPI(APIView):
+    def get(self, request):
+        products = Product.objects.all()
+        serializer = ProductSerializer(products, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)   
 
 
 # Create your views here.

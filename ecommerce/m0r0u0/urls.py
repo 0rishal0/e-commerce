@@ -3,13 +3,14 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from .views import RegisterAPI, LoginAPI, LogoutAPI, HomeAPI,CreateCheckoutSessionAPIView,SuccessView,CancelView
+from .views import RegisterAPI, LoginAPI, LogoutAPI, HomeAPI,CreateCheckoutSessionAPIView,SuccessView,CancelView,ProductListAPI
 
 urlpatterns = [
     path('', HomeAPI.as_view()),
-    path('register/', RegisterAPI.as_view()),
-    path('login/', LoginAPI.as_view()),
-    path('logout/', LogoutAPI.as_view()),
+    path('register/', RegisterAPI.as_view(),name='register'),
+    path('login/', LoginAPI.as_view(),name='login'),
+    path('logout/', LogoutAPI.as_view(),name='logout'),
+    path('products/',ProductListAPI.as_view(),name='products'),
     path('buy/<int:pk>/', CreateCheckoutSessionAPIView.as_view(), name='buy-now'),
     path('success/', SuccessView.as_view(), name='success'),
     path('cancel/', CancelView.as_view(), name='cancel'),
