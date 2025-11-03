@@ -1,12 +1,12 @@
 from django.contrib.auth import authenticate
 from rest_framework.views import APIView
 from django.views import View
-from django.shortcuts import render
+from django.shortcuts import render,get_object_or_404
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from .serializer import RegisterSerializer, LoginSerializer,ProductSerializer
-from .models import Product
+from .serializer import RegisterSerializer, LoginSerializer,ProductSerializer,CartSerializer
+from .models import Product,Cart
 from rest_framework_simplejwt.tokens import RefreshToken
 
 import stripe
@@ -118,6 +118,75 @@ class ProductListAPI(APIView):
         products = Product.objects.all()
         serializer = ProductSerializer(products, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)   
+    
+
+
+class CartListCreateAPI(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request):
+        cart_items = Cart.objects.filter(user=request.user)
+        serializer = CartSerializer(cart_items, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        # Get raw data first
+        product_id = request.data.get("product_id")
+        quantity_raw = request.data.get("quantity", 1)
+        
+        # Check if product_id exists
+        if not product_id:
+            return Response({
+                "error": "product_id is required"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Convert to integers with error handling
+        try:
+            product_id = int(product_id)
+            quantity = int(quantity_raw)
+        except (ValueError, TypeError):
+            return Response({
+                "error": "Invalid product_id or quantity format"
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Validate quantity is positive
+        if quantity <= 0:
+            return Response({
+                "error": "Quantity must be positive"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check if product exists
+        try:
+            product = Product.objects.get(id=product_id)
+        except Product.DoesNotExist:
+            return Response({
+                "error": "Invalid product_id"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Create or update cart item
+        cart_item, created = Cart.objects.get_or_create(
+            user=request.user,
+            name=product,
+            defaults={'quantity': quantity}
+        )
+        
+        if not created:
+            cart_item.quantity += quantity
+            cart_item.save()
+
+        serializer = CartSerializer(cart_item)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class CartDetailsAPI(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def delete(self, request, pk):
+        cart_item = get_object_or_404(Cart, pk=pk, user=request.user)
+        cart_item.delete()
+        return Response({
+            "message": "Item removed from cart"
+        }, status=status.HTTP_204_NO_CONTENT)    
 
 
 # Create your views here.
