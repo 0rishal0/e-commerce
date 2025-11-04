@@ -116,7 +116,7 @@ class CancelView(View):
 class ProductListAPI(APIView):
     def get(self, request):
         products = Product.objects.all()
-        serializer = ProductSerializer(products, many=True)
+        serializer = ProductSerializer(products, many=True,context={'request':request})
         return Response(serializer.data, status=status.HTTP_200_OK)   
     
 
@@ -125,8 +125,10 @@ class CartListCreateAPI(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
+        print("Current user:", request.user)
         cart_items = Cart.objects.filter(user=request.user)
-        serializer = CartSerializer(cart_items, many=True)
+        print("Found cart items:", cart_items)
+        serializer = CartSerializer(cart_items, many=True,context={'request':request})
         return Response(serializer.data)
 
     def post(self, request):
@@ -166,7 +168,7 @@ class CartListCreateAPI(APIView):
         # Create or update cart item
         cart_item, created = Cart.objects.get_or_create(
             user=request.user,
-            name=product,
+            product=product,
             defaults={'quantity': quantity}
         )
         
@@ -174,7 +176,7 @@ class CartListCreateAPI(APIView):
             cart_item.quantity += quantity
             cart_item.save()
 
-        serializer = CartSerializer(cart_item)
+        serializer = CartSerializer(cart_item,context={'request':request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 

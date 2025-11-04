@@ -26,14 +26,22 @@ class LoginSerializer(serializers.Serializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
     class Meta:
         model=Product
 
-        fields="__all__"
+        fields=['id', 'name', 'description', 'image', 'price', 'quantity']
+
+    def get_image(self, obj):
+        request = self.context.get('request')
+        if obj.image and request:
+            return request.build_absolute_uri(obj.image.url)
+        return None
 
 class CartSerializer(serializers.ModelSerializer):
-    product = ProductSerializer(source='name', read_only=True)
+    product = ProductSerializer(read_only=True)
     class Meta:
         model=Cart
 
-        fields=["id","user","product","quantity"]       
+        fields=["id","user","product","quantity"]   
+ 

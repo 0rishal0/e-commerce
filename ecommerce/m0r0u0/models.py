@@ -17,11 +17,11 @@ class Product(models.Model):
 
 class Cart(models.Model):
        user=models.ForeignKey(User,on_delete=models.CASCADE)
-       name=models.ForeignKey(Product,on_delete=models.CASCADE)
-       quantity=models.IntegerField(Product,default=1)
+       product=models.ForeignKey(Product,on_delete=models.CASCADE)
+       quantity=models.IntegerField(default=1)
 
        def __str__(self):
-            return f'{self.name} ({self.quantity})' 
+            return f'{self.product.name} ({self.quantity})' 
 
 
 # Create your models here.
