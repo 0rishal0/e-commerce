@@ -9,6 +9,8 @@ from .serializer import RegisterSerializer, LoginSerializer,ProductSerializer,Ca
 from .models import Product,Cart
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from rest_framework.pagination import PageNumberPagination
+
 import stripe
 from django.conf import settings
 
@@ -101,7 +103,7 @@ class CreateCheckoutSessionAPIView(APIView):
             success_url="http://localhost:8000/success/",
             cancel_url="http://localhost:8000/cancel/",
         )
-        return Response({"id": session.id})
+        return Response({"url":session.url})
     
     
 class SuccessView(View):
@@ -115,9 +117,13 @@ class CancelView(View):
 
 class ProductListAPI(APIView):
     def get(self, request):
-        products = Product.objects.all()
-        serializer = ProductSerializer(products, many=True,context={'request':request})
-        return Response(serializer.data, status=status.HTTP_200_OK)   
+        products = Product.objects.all().order_by('id')
+        paginator = PageNumberPagination()
+        paginator.page_size = 5  # Optional: override global PAGE_SIZE
+        paginated_products = paginator.paginate_queryset(products, request)
+        serializer = ProductSerializer(paginated_products, many=True, context={'request': request})
+        return paginator.get_paginated_response(serializer.data)
+  
     
 
 

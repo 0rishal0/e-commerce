@@ -7,7 +7,7 @@ function Cart(){
     const [error, seterror]=useState(null);
 
     useEffect(()=>{
-        const token=localStorage.getItem("token");
+        const token=localStorage.getItem("access");
         if(!token){
             seterror("please login first");
             setloading(false);
@@ -36,7 +36,7 @@ function Cart(){
     },[]);
     
       const removeCart = (cartItemId) => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("access");
     if (!token) {
       alert("Please login first");
       return;
@@ -58,6 +58,20 @@ function Cart(){
       });
   };
 
+
+    const handleBuyNow = (productId) => {
+  axios.post(`http://127.0.0.1:8000/buy/${productId}/`)
+    .then(response => {
+      if (response.data.url) {
+        window.location.href = response.data.url;  // Redirect to Stripe checkout
+      }
+    })
+    .catch(error => {
+      console.error("Stripe checkout error:", error);
+      alert("Unable to start checkout. Please try again.");
+    });
+};
+
     
     const getTotal=()=>{
         return cart.reduce((sum,item)=>{
@@ -72,7 +86,17 @@ function Cart(){
             (<div>
                <ul>
                 {cart.map(item=>(
-                    <li key={item.id}>
+                    <li key={item.id}
+                      style={{
+                  border: "1px solid #ccc",
+                  borderRadius: "10px",
+                  margin: "10px",
+                  padding: "15px",
+                  width: "220px",
+                  textAlign: "center",
+                  backgroundColor: "#f9f9f9",
+                }}>
+               
                     {item.product.image && (
                <img src={item.product.image} alt={item.product.name} width="100" height="100" style={{ marginRight: "10px" }} />
                )}       <div>
@@ -80,7 +104,28 @@ function Cart(){
                         {item.product.price*item.quantity}
 
                         </div>
-                        <button onClick={()=>removeCart(item.id)}>remove</button>
+                        <button onClick={()=>removeCart(item.id)}
+                              
+                  style={{
+                    padding: "8px 12px",
+                    backgroundColor: "#007bff",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                  }}>remove</button>
+                        <button onClick={() => handleBuyNow(item.product.id)}
+                style={{
+                marginLeft: "10px",
+                backgroundColor: "green",
+                color: "white",
+                padding: "8px 12px",
+                border: "none",
+                borderRadius: "5px",
+                }}
+                >
+                Buy Now
+               </button>
                     </li>
                 ))}
                </ul>

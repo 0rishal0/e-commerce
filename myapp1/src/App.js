@@ -2,8 +2,7 @@ import React from "react";
 import Home from "./components/Home";
 import Cart from "./components/Cart";
 import Products from "./components/Products";
-import Register from "./components/Register";
-import Login from "./components/Login";
+import Auth from "./components/Auth";
 import {Routes,Route,Link} from "react-router-dom";
 import './App.css'
 
@@ -16,8 +15,7 @@ function App() {
         <Link to="/">Home</Link> |{""}
         <Link to="products/">Products</Link>|{""}
         <Link to="cart/">Cart</Link>|{""}
-        <Link to="login/">Login</Link>|{""}
-        <Link to="register/">Register</Link>
+        <Link to="login/">Sign up</Link>|{""}
         
       </nav>
 
@@ -25,8 +23,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="products/" element={<Products />} />
         <Route path="cart/" element={<Cart />} />
-        <Route path="login/" element={<Login />} />
-        <Route path="register/" element={<Register />} />
+        <Route path="login/" element={<Auth />} />
       </Routes>
     </div>
   );

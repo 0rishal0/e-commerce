@@ -1,85 +1,184 @@
-
-import React,{useState,useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-function Products(){
-    const [product,setproduct]=useState([]);
-    const [loading, setloading] = useState(true);
-    const [error, seterror] = useState(null);
+function Products() {
+  const [products, setProducts] = useState([]);
+  const [loading, setloading] = useState(true);
+  const [error, seterror] = useState(null);
+  const [nextPage, setNextPage] = useState(null);
+  const [prevPage, setPrevPage] = useState(null);
 
+  // ✅ Fetch products (default or paginated URLs)
+  const fetchProducts = (url = "http://127.0.0.1:8000/products/") => {
+    setloading(true);
+    axios
+      .get(url)
+      .then((response) => {
+        setProducts(response.data.results);
+        setNextPage(response.data.next);
+        setPrevPage(response.data.previous);
+        setloading(false);
+      })
+      .catch((error) => {
+        console.error("Fetching error:", error);
+        seterror("Failed to fetch products");
+        setloading(false);
+      });
+  };
 
-    useEffect(()=>{
-        axios.get("http://127.0.0.1:8000/products/")
-        .then(Response=>{
-            setproduct(Response.data);
-            setloading(false);
-        })
-        .catch (error=>{
-            console.error("fetching error:",error);
-            seterror("failed to fetch products");
-            setloading(false);
-        });
-    },[]);
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
-    const addTOcart = (productId) => {
-        const token = localStorage.getItem("token");
-        
-        if (!token) {
-            alert("Please login first");
-            return;
+  // ✅ Add to cart
+  const addTOcart = (productId) => {
+    const token = localStorage.getItem("access");
+
+    if (!token) {
+      alert("Please login first");
+      return;
+    }
+
+    axios
+      .post(
+        "http://127.0.0.1:8000/cart/",
+        { product_id: productId, quantity: 1 },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      )
+      .then((response) => {
+        alert("Product added to cart!");
+      })
+      .catch((error) => {
+        console.error("Error adding to cart:", error);
+        alert("Failed to add to cart");
+      });
+  };
 
-        axios.post("http://127.0.0.1:8000/cart/", {
-            product_id: productId,
-            quantity: 1
-        }, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        })
-        .then(response => {
-            console.log("Added to cart:", response.data);
-            alert("Product added to cart!");
-        })
-        .catch(error => {
-            console.error("Error adding to cart:", error);
-            if (error.response?.status === 401) {
-                alert("Please login first");
-            } else {
-                alert("Failed to add to cart");
-            }
-        });
-    };
+  const handleBuyNow = (productId) => {
+  axios.post(`http://127.0.0.1:8000/buy/${productId}/`)
+    .then(response => {
+      if (response.data.url) {
+        window.location.href = response.data.url;  // Redirect to Stripe checkout
+      }
+    })
+    .catch(error => {
+      console.error("Stripe checkout error:", error);
+      alert("Unable to start checkout. Please try again.");
+    });
+};
 
 
-return(
-        <div>
-         {loading ? (
-  <p>Loading...</p>
-) : error ? (
-  <p style={{color: "red"}}>{error}</p>
-) : product.length === 0 ? (
-  <p>No products found</p>
-) : (
-  <ul>
-    {product.map(item => (
-       <div key={item.id} style={{ border: "1px solid #ccc", padding: "10px", margin: "10px" }}>
-    {/* ✅ Show product image */}
-    {item.image && (
-      <img src={item.image} alt={item.name} width="150" height="150" style={{ objectFit: "cover" }} />
-    )}
-        <h2>{item.name} </h2>
-        <p>{item.description}</p>
-        <p>price:{item.price}</p>
-        <button onClick={() => addTOcart(item.id)}>add to cart</button>
-      </div>
-    ))}
-  </ul>
-)}
-</div>
- );
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Products</h2>
 
-  
+      {loading ? (
+        <p>Loading...</p>
+      ) : error ? (
+        <p style={{ color: "red" }}>{error}</p>
+      ) : products.length === 0 ? (
+        <p>No products found</p>
+      ) : (
+        <>
+          <ul style={{ display: "flex", flexWrap: "wrap", listStyle: "none", padding: 0 }}>
+            {products.map((item) => (
+              <li
+                key={item.id}
+                style={{
+                  border: "1px solid #ccc",
+                  borderRadius: "10px",
+                  margin: "10px",
+                  padding: "15px",
+                  width: "220px",
+                  textAlign: "center",
+                  backgroundColor: "#f9f9f9",
+                }}
+              >
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width="150"
+                    height="150"
+                    style={{ objectFit: "cover", borderRadius: "8px" }}
+                  />
+                )}
+                <h3>{item.name}</h3>
+                <p>{item.description}</p>
+                <p>
+                  <strong>Price:</strong> ₹{item.price}
+                </p>
+                <button
+                  onClick={() => addTOcart(item.id)}
+                  style={{
+                    padding: "8px 12px",
+                    backgroundColor: "#007bff",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Add to Cart
+                </button>
+                <button
+                onClick={() => handleBuyNow(item.id)}
+                style={{
+                marginLeft: "10px",
+                backgroundColor: "green",
+                color: "white",
+                padding: "8px 12px",
+                border: "none",
+                borderRadius: "5px",
+                }}
+                >
+                Buy Now
+               </button>
 
+              </li>
+              
+            ))}
+          </ul>
+
+          {/* ✅ Pagination Controls */}
+          <div style={{ marginTop: "20px", textAlign: "center" }}>
+            <button
+              onClick={() => fetchProducts(prevPage)}
+              disabled={!prevPage}
+              style={{
+                padding: "8px 12px",
+                marginRight: "10px",
+                backgroundColor: prevPage ? "#007bff" : "#ccc",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+              }}
+            >
+              Previous
+            </button>
+
+            <button
+              onClick={() => fetchProducts(nextPage)}
+              disabled={!nextPage}
+              style={{
+                padding: "8px 12px",
+                backgroundColor: nextPage ? "#007bff" : "#ccc",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+              }}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
-export default Products;
+
+export default Products;
