@@ -161,9 +161,9 @@ function Cart(){
                     </li>
                 ))}
                </ul>
-               <div style={{width:"1600px",marginLeft:"40px",padding:"20px",margin:"40px auto",background:"yellow",display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:"40px",borderRadius:"8px",gap:"20px"}}>
+               <div style={{width:"1600px",marginLeft:"40px",padding:"20px",margin:"40px auto",background:"#FDFAED",display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:"40px",borderRadius:"8px",gap:"20px",border:"1px solid"}}>
                <span style={{fontSize:"26px",fontWeight:"bold"}}>total :{getTotal()}</span>
-               <button style={{padding:"10px 20px",
+               <button style={{padding:"5px 12px",
                 background:"green",
                 border:"none",
                 color:"white",borderRadius:"6px",

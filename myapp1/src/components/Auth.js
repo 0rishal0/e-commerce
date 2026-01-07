@@ -61,7 +61,9 @@ const handleSubmit = async (e) => {
     flexDirection: "column",
     gap: "15px",
     boxSizing: "border-box",
-    zIndex: -1000
+    zIndex:9999
+    
+     
   }}
 >
 
@@ -81,7 +83,7 @@ const handleSubmit = async (e) => {
         
         {!isLogin && (
           <>
-            <input style={{padding:"10px",borderRadius:"5px",margin:"8px 0",border:"1px solid"}}
+            <input style={{padding:"10px",borderRadius:"5px",margin:"8px 0",border:"none"}}
               type="email"
               placeholder="Email"
               value={email}
