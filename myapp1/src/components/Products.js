@@ -59,22 +59,37 @@ function Products() {
   };
 
   const handleBuyNow = (productId) => {
-  axios.post(`http://127.0.0.1:8000/buy/${productId}/`)
-    .then(response => {
-      if (response.data.url) {
-        window.location.href = response.data.url;  // Redirect to Stripe checkout
-      }
-    })
-    .catch(error => {
-      console.error("Stripe checkout error:", error);
-      alert("Unable to start checkout. Please try again.");
-    });
+    const token = localStorage.getItem("access");
+
+  if (!token) {
+    alert("Please login first");
+    return;
+  }
+
+  axios.post(
+    `http://127.0.0.1:8000/buy/${productId}/`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+  .then(response => {
+    if (response.data.url) {
+      window.location.href = response.data.url;
+    }
+  })
+  .catch(error => {
+    console.error("Stripe checkout error:", error);
+    alert("Unable to checkout. Please login again.");
+  });
 };
+
 
 
   return (
     <div style={{ padding: "20px" }}>
-      <h2>Products</h2>
 
       {loading ? (
         <p>Loading...</p>
@@ -89,13 +104,16 @@ function Products() {
               <li
                 key={item.id}
                 style={{
-                  border: "1px solid #ccc",
+                  border: "1px solid",bordercolor:"white",
+                  boxShadow:"0px 0px 12px 2px",
                   borderRadius: "10px",
                   margin: "10px",
+                  marginLeft:"140px",
                   padding: "15px",
-                  width: "220px",
+                  width: "240px",
                   textAlign: "center",
-                  backgroundColor: "#f9f9f9",
+                  backgroundColor: "#FDFAED",
+                  marginTop:"50px"
                 }}
               >
                 {item.image && (
@@ -132,6 +150,7 @@ function Products() {
                 backgroundColor: "green",
                 color: "white",
                 padding: "8px 12px",
+                marginTop:"50px",
                 border: "none",
                 borderRadius: "5px",
                 }}

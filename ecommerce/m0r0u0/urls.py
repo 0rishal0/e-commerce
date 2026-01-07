@@ -14,6 +14,7 @@ urlpatterns = [
     path('cart/',CartListCreateAPI.as_view(),name='cart'),
     path('removeitem/<int:pk>/',CartDetailsAPI.as_view(),name="remove item"),
     path('buy/<int:pk>/', CreateCheckoutSessionAPIView.as_view(), name='buy-now'),
+    path('buy/buy-all/',CreateCheckoutSessionAPIView.as_view(),name="buy-all"),
     path('success/', SuccessView.as_view(), name='success'),
     path('cancel/', CancelView.as_view(), name='cancel'),
 

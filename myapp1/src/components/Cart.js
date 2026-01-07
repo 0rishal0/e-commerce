@@ -60,7 +60,13 @@ function Cart(){
 
 
     const handleBuyNow = (productId) => {
-  axios.post(`http://127.0.0.1:8000/buy/${productId}/`)
+      axios.post(`http://127.0.0.1:8000/buy/${productId}/`,{},
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
+     },
+    }
+  )
     .then(response => {
       if (response.data.url) {
         window.location.href = response.data.url;  // Redirect to Stripe checkout
@@ -72,6 +78,25 @@ function Cart(){
     });
 };
 
+    const handleBuyAll=()=>{
+      axios.post(`http://127.0.0.1:8000/buy/buy-all/`,{},
+        {
+          headers:{
+            Authorization: `Bearer ${localStorage.getItem("access")}`,
+          },
+          }
+        )
+
+      .then(response=>{
+        if(response.data.url){
+          window.location.href=response.data.url;
+        }
+      })
+      .catch(error=>{
+        console.log("stripe checkout error",error);
+        alert("Error:"+ (error.response?.data?.error || "unable to start checkout"));
+      });
+    }
     
     const getTotal=()=>{
         return cart.reduce((sum,item)=>{
@@ -81,26 +106,33 @@ function Cart(){
 
     return(
         <div>
-            <h2>cart</h2>
+            
             {loading?(<p>loading</p>):error ?(<p style={{ color: "red" }}>{error}</p>):cart.length===0?(<p>cart is empty</p>):
             (<div>
                <ul>
                 {cart.map(item=>(
                     <li key={item.id}
                       style={{
-                  border: "1px solid #ccc",
+                  listStyle:"none",      
+                  border: " solid",borderColor:"white",
                   borderRadius: "10px",
-                  margin: "10px",
+                  boxShadow:"0px 0px 15px 2px",
+          
+                  margin: "20px auto",
+                  marginTop: "100px",
+                  width: "500px",
                   padding: "15px",
-                  width: "220px",
+                  width: "500px",
                   textAlign: "center",
-                  backgroundColor: "#f9f9f9",
+                  alignItems:"center",
+                  justifyContent:"space-around",
+                  backgroundColor: "#FDFAED",
                 }}>
                
                     {item.product.image && (
                <img src={item.product.image} alt={item.product.name} width="100" height="100" style={{ marginRight: "10px" }} />
-               )}       <div>
-                        {item.product.name}x{item.quantity}=
+               )}       <div style={{padding:"5px"}}>
+                        {item.product.name} x {item.quantity}=
                         {item.product.price*item.quantity}
 
                         </div>
@@ -129,12 +161,23 @@ function Cart(){
                     </li>
                 ))}
                </ul>
-               <h2>total :{getTotal()}</h2>
+               <div style={{width:"1600px",marginLeft:"40px",padding:"20px",margin:"40px auto",background:"yellow",display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:"40px",borderRadius:"8px",gap:"20px"}}>
+               <span style={{fontSize:"26px",fontWeight:"bold"}}>total :{getTotal()}</span>
+               <button style={{padding:"10px 20px",
+                background:"green",
+                border:"none",
+                color:"white",borderRadius:"6px",
+                cursor:"pointer",
+                width:"80px",
+                height:"30px"}}
+                onClick={handleBuyAll}>
+                Buy all
+               </button>
+               </div>
             </div>
         )}
         </div>
     );
-    
 
   
 }

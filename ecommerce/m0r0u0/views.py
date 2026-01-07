@@ -80,30 +80,68 @@ class LogoutAPI(APIView):
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
 
-        
-# --- API to create Stripe Checkout Session ---
-class CreateCheckoutSessionAPIView(APIView):
-    def post(self, request, *args, **kwargs):
-        product_id = self.kwargs["pk"]
-        product = Product.objects.get(id=product_id)
 
-        session = stripe.checkout.Session.create(
-            payment_method_types=["card"],
-            line_items=[{
+    
+class CreateCheckoutSessionAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        product_id = kwargs.get("pk")
+        line_items = []
+
+        # BUY SINGLE PRODUCT
+        if product_id:
+            try:
+                product = Product.objects.get(id=product_id)
+            except Product.DoesNotExist:
+                return Response({"error": "Product not found"}, status=404)
+
+            line_items.append({
                 "price_data": {
                     "currency": "usd",
-                    "product_data": {
-                        "name": product.name,
-                    },
-                    "unit_amount": product.price,
+                    "product_data": {"name": product.name},
+                    "unit_amount": int(float(product.price) * 100),
                 },
                 "quantity": 1,
-            }],
+            })
+
+        # BUY ALL FROM CART
+        else:
+            cart_items = Cart.objects.filter(user=request.user)
+            if not cart_items.exists():
+                return Response({"error": "Cart is empty"}, status=400)
+
+            for item in cart_items:
+                line_items.append({
+                    "price_data": {
+                        "currency": "inr",
+                        "product_data": {"name": item.product.name},
+                        "unit_amount": int(float(item.product.price) * 100),
+                    },
+                    "quantity": item.quantity,
+                })
+
+        try:
+            session = stripe.checkout.Session.create(
+            payment_method_types=["card"],
+            line_items=line_items,
             mode="payment",
-            success_url="http://localhost:8000/success/",
-            cancel_url="http://localhost:8000/cancel/",
-        )
-        return Response({"url":session.url})
+            success_url="http://localhost:3000/success",
+            cancel_url="http://localhost:3000/cancel",
+             )
+
+            
+        except stripe.error.StripeError as e:
+         print("STRIPE ERROR:", e.user_message)
+         return Response(
+        {"error": e.user_message},
+        status=400
+    )
+
+
+        return Response({"url": session.url})
+
+
     
     
 class SuccessView(View):

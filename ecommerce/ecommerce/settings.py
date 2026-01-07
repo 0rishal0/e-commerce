@@ -53,7 +53,7 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 5,  # number of products per page
+    'PAGE_SIZE': 6,  # number of products per page
 }
 
 
@@ -170,5 +170,5 @@ STATICFILES_DIRS=[os.path.join(BASE_DIR,'static')]
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-MEDIA_ROOT = BASE_DIR/ 'uploads'
+MEDIA_ROOT = BASE_DIR/ 'media'
 MEDIA_URL='/media/'

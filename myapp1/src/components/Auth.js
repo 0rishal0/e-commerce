@@ -19,7 +19,7 @@ const handleSubmit = async (e) => {
       : { username, email, password }; // include email for register
 
   try {
-    const response = await axios.post(endpoint, { payload });
+    const response = await axios.post(endpoint,payload);
 
     if (isLogin) {
       alert("Login successful!");
@@ -42,11 +42,34 @@ const handleSubmit = async (e) => {
 
 
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
+    <div style={{
+    width: "320px",
+    height:"450px",
+    padding: "30px",
+    backgroundColor:"#FDFAED",
+    borderRadius: "10px",
+    boxShadow: "0px 0px 15px rgba(0,0,0,0.4)",
+    textAlign: "center",
+    fontFamily: "Arial, sans-serif",
+
+    position: "fixed",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px",
+    boxSizing: "border-box",
+    zIndex: -1000
+  }}
+>
+
       <h2>{isLogin ? "Login" : "Register"}</h2>
 
-      <form onSubmit={handleSubmit} autoComplete="off">
-        <input
+      <form
+      onSubmit={handleSubmit} autoComplete="off">
+        <input style={{padding:"10px  ",borderRadius:"5px",margin:"8px 0",border:"none"}}
           type="text"
           placeholder="Username"
           value={username}
@@ -58,7 +81,7 @@ const handleSubmit = async (e) => {
         
         {!isLogin && (
           <>
-            <input
+            <input style={{padding:"10px",borderRadius:"5px",margin:"8px 0",border:"1px solid"}}
               type="email"
               placeholder="Email"
               value={email}
@@ -70,7 +93,7 @@ const handleSubmit = async (e) => {
           </>
         )}
         
-        <input
+        <input style={{padding:"10px",borderRadius:"5px",margin:"8px 0",border:"none"}}
           type="password"
           placeholder="Password"
           value={password}
@@ -79,22 +102,56 @@ const handleSubmit = async (e) => {
           autoComplete="new-password"
         />{" "}
         <br />
-        <button type="submit">{isLogin ? "Login" : "Register"}</button>
+        <button style={{height:"30px",width:"80px",padding:"5px",margin:"20px auto",borderRadius:"5px",border:"none"}} type="submit">{isLogin ? "Login" : "Register"}</button>
       </form>
 
-      <p style={{ marginTop: "15px" }}>
-        {isLogin ? (
-          <>
-            Don’t have an account?{" "}
-            <button onClick={() => setIsLogin(false)}>Register</button>
-          </>
-        ) : (
-          <>
-            Already have an account?{" "}
-            <button onClick={() => setIsLogin(true)}>Login</button>
-          </>
-        )}
-      </p>
+      <p
+        style={{
+        marginTop: "15px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "8px"
+      }}
+>  
+  {isLogin ? (
+    <>
+      <span>Don’t have an account?</span>
+      <button
+        style={{
+          height: "30px",
+          width: "80px",
+          padding: "5px",
+          borderRadius: "5px",
+          border: "none",
+          cursor: "pointer"
+        }}
+        onClick={() => setIsLogin(false)}
+      >
+        Register
+      </button>
+    </>
+  ) : (
+    <>
+      <span>Already have an account?</span>
+      <button
+        style={{
+          height: "30px",
+          width: "80px",
+          padding: "5px",
+          borderRadius: "5px",
+          border: "none",
+          cursor:"pointer" 
+          
+        }}
+        onClick={() => setIsLogin(true)}
+      >
+        Login
+      </button>
+    </>
+  )}
+</p>
+
     </div>
   );
 }
